@@ -6,7 +6,15 @@ import sys
 import unicodedata
 import warnings
 
-warnings.filterwarnings("ignore", category=DeprecationWarning)
+# The standard library's regex parser is only public as sre_parse and
+# sre_constants, which are deprecated and warn on import. Silence that warning
+# for these two imports only, not for the whole process. Every module of this
+# package imports this one first, so their own function-level imports of the
+# two modules find them already loaded and do not warn either.
+with warnings.catch_warnings():
+    warnings.simplefilter("ignore", DeprecationWarning)
+    import sre_constants
+    import sre_parse
 
 try:
     import regex
@@ -128,8 +136,6 @@ def is_failure_op(op, av):
     into a dedicated FAILURE op; Python 3.11 and 3.12 parse it into an
     ASSERT_NOT with an empty body.
     """
-    import sre_constants
-
     if op == sre_constants.FAILURE:
         return True
     return str(op) == "ASSERT_NOT" and len(av[1]) == 0
@@ -156,8 +162,6 @@ class RegexParser:
         return self._parse_with_re_module()
 
     def _parse_with_regex_module(self):
-        import sre_parse
-
         regex.compile(self.regex, self.flags)
         self.using_regex_module = True
         expanded = self._normalize_for_sre_parse(self.regex)
@@ -168,8 +172,6 @@ class RegexParser:
         return self.parsed_tree
 
     def _parse_with_re_module(self):
-        import sre_parse
-
         old_limit = sys.getrecursionlimit()
         sys.setrecursionlimit(max(old_limit, 10_000))
         try:
