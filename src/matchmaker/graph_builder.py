@@ -1,7 +1,7 @@
 import string
 
 from .model import Node
-from .parser import MAX_RECURSION_DEPTH, RegexParser
+from .parser import MAX_RECURSION_DEPTH, RegexParser, is_failure_op
 from .repeats import effective_repeat_bounds
 
 
@@ -302,7 +302,7 @@ class RegexGraphBuilder(RegexParser):
         for op, av in items:
             new_leads = []
 
-            if op == sre_constants.FAILURE:
+            if is_failure_op(op, av):
                 new_leads = []
 
             elif op == sre_constants.LITERAL:

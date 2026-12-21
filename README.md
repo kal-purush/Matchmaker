@@ -45,7 +45,7 @@ validation is the global rejection check.
 
 ## Installation
 
-Matchmaker requires Python 3.13 or newer. Its only runtime dependency is the
+Matchmaker requires Python 3.11 or newer. Its only runtime dependency is the
 [`regex`](https://pypi.org/project/regex/) package, which provides the intended
 parsing, recursion, validation, and timeout behavior.
 
@@ -70,7 +70,7 @@ Optional extras:
 | Extra        | Contents                                                        |
 |--------------|-----------------------------------------------------------------|
 | `viz`        | `graphviz`, for rendering graphs as PNG (also needs `dot`)      |
-| `benchmarks` | Exact versions of all Python packages used by the evaluation    |
+| `benchmarks` | Exact versions of all Python packages used by the evaluation (Python 3.13+) |
 | `dev`        | `pytest`                                                        |
 
 Java, Node.js, and the external regex generators are needed only by the
@@ -347,6 +347,12 @@ pytest
 
 This runs `tests/` and `ablation/tests/`. Ablation tests that need `numpy` are
 skipped unless the `benchmarks` extra is installed.
+
+To run the tests and lint before every commit, install the pre-commit hook:
+
+```bash
+uvx pre-commit install
+```
 
 ## Reproducing the Evaluation
 
