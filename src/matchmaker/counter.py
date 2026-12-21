@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 
 from .charset import representative_chars, stable_seed
+from .parser import is_failure_op
 from .repeats import effective_repeat_bounds
 
 
@@ -50,7 +51,7 @@ class RegexSpaceCounter:
         sequence = items if isinstance(items, (list, tuple)) else items.data
         total = 1
         for op, av in sequence:
-            if op == sre_constants.FAILURE:
+            if is_failure_op(op, av):
                 part = 0
             elif op == sre_constants.LITERAL:
                 part = 1

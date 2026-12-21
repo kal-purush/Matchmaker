@@ -121,6 +121,20 @@ class RegexParseError(ValueError):
     pass
 
 
+def is_failure_op(op, av):
+    """Whether a parsed item can never match.
+
+    Python 3.13+ parses an empty negative assertion, ``(?!)`` or ``(?<!)``,
+    into a dedicated FAILURE op; Python 3.11 and 3.12 parse it into an
+    ASSERT_NOT with an empty body.
+    """
+    import sre_constants
+
+    if op == sre_constants.FAILURE:
+        return True
+    return str(op) == "ASSERT_NOT" and len(av[1]) == 0
+
+
 class RegexParser:
     def __init__(self, regex_pattern, flags=0, max_recursion_depth=MAX_RECURSION_DEPTH):
         self.regex = regex_pattern

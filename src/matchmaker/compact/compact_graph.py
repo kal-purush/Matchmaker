@@ -9,7 +9,7 @@ from matchmaker.compact.counting import (
     saturating_pow,
     validate_compact_repeat_bounds,
 )
-from matchmaker.parser import MAX_RECURSION_DEPTH, RegexParser
+from matchmaker.parser import MAX_RECURSION_DEPTH, RegexParser, is_failure_op
 from matchmaker.repeats import effective_repeat_bounds
 
 
@@ -208,7 +208,7 @@ class CompactRegexGraphBuilder(RegexParser):
     def _build_item(self, op, av, *, depth):
         import sre_constants
 
-        if op == sre_constants.FAILURE:
+        if is_failure_op(op, av):
             return CompactNode("impossible")
         if op == sre_constants.LITERAL:
             return CompactNode("literal", payload=chr(av))
