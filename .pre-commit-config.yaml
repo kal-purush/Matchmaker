@@ -1,0 +1,35 @@
+# Local subset of .github/workflows/ci.yml. Needs only `uv` on PATH.
+#
+#   uvx pre-commit install          # run on every commit
+#   uvx pre-commit run --all-files  # run on demand
+#
+# Lockfile, lint and tests on a single Python version; CI runs the full
+# matrix and the packaging check.
+repos:
+  - repo: local
+    hooks:
+      - id: uv-lock
+        name: uv.lock is up to date
+        entry: uv lock --check
+        language: system
+        pass_filenames: false
+        files: ^(pyproject\.toml|uv\.lock)$
+
+      # Only rules that indicate real bugs: syntax errors, invalid comparisons,
+      # misplaced statements and undefined names. No style enforcement.
+      - id: ruff
+        name: ruff (syntax and undefined names)
+        entry: uvx ruff check --select E9,F63,F7,F82 src tests ablation benchmarks
+        language: system
+        pass_filenames: false
+        files: &code \.py$|^pyproject\.toml$|^uv\.lock$
+
+      # Runs in the project environment on whatever Python uv picks for it; the
+      # full version matrix is left to CI. The numpy-dependent ablation tests
+      # run only if the [benchmarks] extra is installed there.
+      - id: pytest
+        name: pytest
+        entry: uv run --locked --extra dev pytest -q
+        language: system
+        pass_filenames: false
+        files: *code

@@ -348,6 +348,12 @@ pytest
 This runs `tests/` and `ablation/tests/`. Ablation tests that need `numpy` are
 skipped unless the `benchmarks` extra is installed.
 
+To run the tests and lint before every commit, install the pre-commit hook:
+
+```bash
+uvx pre-commit install
+```
+
 ## Reproducing the Evaluation
 
 The benchmarks are run from a clone of this repository, not from an installed
