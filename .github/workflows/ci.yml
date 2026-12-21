@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          python-version: ${{ matrix.python-version }}
+      # --locked fails if uv.lock is out of date with pyproject.toml.
+      - name: Run unit tests
+        run: uv run --locked --extra dev pytest
+
+  test-benchmarks:
+    # The numpy-dependent ablation tests are skipped without the [benchmarks]
+    # extra, whose pinned versions need Python 3.13+.
+    name: Tests with [benchmarks] extra
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          python-version: "3.13"
+      - name: Run unit tests
+        run: uv run --locked --extra dev --extra benchmarks pytest
+
+  lint:
+    # Only rules that indicate real bugs: syntax errors, invalid comparisons,
+    # misplaced statements and undefined names. No style enforcement.
+    name: Lint (syntax and undefined names)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - name: Run ruff
+        run: uvx ruff check --select E9,F63,F7,F82 src tests ablation benchmarks
+
+  package:
+    name: Build and install package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.11"
+      - name: Build sdist and wheel
+        run: uv build
+      - name: Import from the installed wheel
+        # Run outside the checkout so the import cannot resolve to src/.
+        working-directory: ${{ runner.temp }}
+        run: >
+          uv run --isolated --no-project
+          --with "$(ls "$GITHUB_WORKSPACE"/dist/*.whl)"
+          python -c "import matchmaker; matchmaker.generate_positive_samples; matchmaker.generate_negative_samples"
